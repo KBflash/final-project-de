@@ -1,0 +1,85 @@
+{
+  "transaction_files": [
+    {
+      "file": "transactions_batch_1.csv",
+      "rows": 113549
+    },
+    {
+      "file": "transactions_batch_2.csv",
+      "rows": 113550
+    },
+    {
+      "file": "transactions_batch_3.csv",
+      "rows": 113549
+    },
+    {
+      "file": "transactions_batch_4.csv",
+      "rows": 113550
+    },
+    {
+      "file": "transactions_batch_5.csv",
+      "rows": 113550
+    },
+    {
+      "file": "transactions_batch_6.csv",
+      "rows": 113549
+    },
+    {
+      "file": "transactions_batch_7.csv",
+      "rows": 113550
+    },
+    {
+      "file": "transactions_batch_8.csv",
+      "rows": 113549
+    },
+    {
+      "file": "transactions_batch_9.csv",
+      "rows": 113550
+    },
+    {
+      "file": "transactions_batch_10.csv",
+      "rows": 113550
+    }
+  ],
+  "transaction_rows": 1135496,
+  "transaction_rows_by_day": {
+    "2022-10-01": 148670,
+    "2022-10-05": 146331,
+    "2022-10-06": 2814,
+    "2022-10-08": 75178,
+    "2022-10-09": 1335,
+    "2022-10-10": 15963,
+    "2022-10-11": 312,
+    "2022-10-18": 6802,
+    "2022-10-19": 208,
+    "2022-10-20": 291822,
+    "2022-10-21": 3501,
+    "2022-10-23": 144665,
+    "2022-10-24": 148715,
+    "2022-10-25": 2724,
+    "2022-10-31": 142718,
+    "2022-11-01": 3738
+  },
+  "statuses": {
+    "blocked": 10078,
+    "chargeback": 134378,
+    "done": 322508,
+    "in_progress": 332586,
+    "queued": 335946
+  },
+  "done_rows_by_type": {
+    "authorization": 13078,
+    "authorization_commission": 84,
+    "c2a_incoming": 60401,
+    "c2b_partner_incoming": 37334,
+    "loyalty_cashback": 682,
+    "sbp_incoming": 194941,
+    "sbp_outgoing": 7140,
+    "transfer_incoming": 4432,
+    "transfer_outgoing": 4416
+  },
+  "rate_rows": 1680,
+  "rate_first_day": "2022-10-01",
+  "rate_last_day": "2022-11-09",
+  "duplicate_rate_keys": 0
+}

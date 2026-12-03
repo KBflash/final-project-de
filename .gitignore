@@ -1,2 +1,7 @@
+data/
 logs/
+plugins/
+__pycache__/
+*.pyc
+.env
 lessons/
