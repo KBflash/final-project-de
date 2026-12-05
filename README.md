@@ -1,183 +1,27 @@
 # Финтех-проект
 
-Описание решения, проверок и ограничений: [PROJECT.md](PROJECT.md).
+Проект загружает транзакции и курсы валют из учебного S3 в Greenplum. Отдельный DAG рассчитывает дневную витрину, а Metabase показывает результаты на дашборде.
 
-# Локальное окружение для финального проекта
+Подробности расчёта, результаты проверки и ограничения описаны в [PROJECT.md](PROJECT.md). Код DAG находится в папке dags, схема таблиц в sql/schema.sql, скриншоты и экспорт дашборда в папке screenshots.
 
-В compose поднимаются:
+## Локальный запуск
 
-- PostgreSQL 13 для учебной базы de, базы Airflow airflow_db и базы Metabase metabase.
-- Airflow 2.4.1 с провайдерами apache-airflow-providers-postgres, apache-airflow-providers-amazon и apache-airflow-providers-apache-spark.
-- PySpark 3.2.3 внутри Airflow-образа, чтобы запускать Spark-код прямо из DAG/job Airflow.
-- Spark Kafka datasource spark-sql-kafka-0-10_2.12:3.2.3 и PostgreSQL JDBC-драйвер для Spark JDBC-сценариев.
-- Metabase v0.41.5.
-- Greenplum andruche/greenplum:7.
-
-## Запуск
-
-Создайте локальные директории для Airflow и Spark:
-
-
-mkdir -p dags logs plugins spark
-
-
-
-На Linux дополнительно задайте пользователя для файлов Airflow:
-
-
-echo "AIRFLOW_UID=$(id -u)" &gt; .env
-
-
-
-Соберите образ Airflow с нужными провайдерами/PySpark и запустите сервисы:
-
+Нужны Docker Desktop с работающим Docker Engine и Docker Compose. Из папки проекта запустите:
 
 docker compose up -d --build
 
-
-
-Проверить состояние контейнеров:
-
+Проверьте контейнеры:
 
 docker compose ps
 
+Airflow доступен на localhost:8080, логин и пароль по умолчанию airflow. Greenplum доступен с компьютера на localhost:5433, база de и пользователь student. Учебный пароль указан в docker-compose.yaml. Внутри Docker-сети адрес Greenplum: greenplum:5432. PostgreSQL доступен с компьютера на порту 15433, внутри сети на postgres:5432.
 
+Примените sql/schema.sql в базе Greenplum de. В Airflow запустите final_source_to_staging и затем final_staging_to_mart для нужных дат. Второй DAG ждёт успешного завершения первого за ту же дату. Автоматическое выполнение пропущенных дней отключено; исторические дни запускаются отдельно.
 
-Остановить окружение:
+Metabase доступен на localhost:8998. Его локальные настройки хранятся в отдельном Docker volume. Для подключения витрины в Metabase укажите хост greenplum, порт 5432, базу de и пользователя student. Текущая витрина находится в student__dwh.global_metrics.
 
+Чтобы остановить окружение без удаления данных:
 
-docker compose down
+docker compose stop
 
-
-
-Остановить окружение и удалить данные PostgreSQL/Greenplum:
-
-
-docker compose down -v
-
-
-
-## Подключения
-
-### PostgreSQL
-
-С хоста:
-
-
-psql postgresql://admin:BuMPLjDgRLjtmuarWBsd@localhost:5432/de
-
-psql postgresql://student:student@localhost:5432/de
-
-
-
-Из контейнеров Docker Compose используйте хост postgres:
-
-
-postgresql://admin:BuMPLjDgRLjtmuarWBsd@postgres:5432/de
-
-postgresql://student:student@postgres:5432/de
-
-
-
-Для Airflow база находится там же:
-
-
-postgresql://airflow_user:airflow_pass@postgres:5432/airflow_db
-
-
-
-### Airflow
-
-Веб-интерфейс: <http://localhost:8080>
-
-Логин и пароль по умолчанию:
-
-
-airflow / airflow
-
-
-
-DAG-файлы кладите в директорию dags/.
-
-### PySpark в Airflow
-
-PySpark установлен в Airflow-образе. В DAG можно использовать обычный импорт:
-
-
-from pyspark.sql import SparkSession
-
-
-
-spark = SparkSession.builder.master("local[*]").appName("airflow-pyspark-job").getOrCreate()
-
-
-
-В образ уже добавлены jar-файлы для чтения Kafka из Spark и JDBC-записи в PostgreSQL/Greenplum, поэтому для типовых сценариев не нужно указывать --packages.
-
-Python-скрипты для Spark можно класть в директорию spark/; внутри Airflow она доступна как /opt/airflow/spark.
-
-Проверить интерактивный PySpark внутри Airflow-контейнера:
-
-
-docker compose exec airflow-webserver pyspark
-
-
-
-Запустить Spark-скрипт вручную из директории spark/:
-
-
-docker compose exec airflow-webserver spark-submit /opt/airflow/spark/example.py
-
-
-
-### Metabase
-
-Веб-интерфейс: <http://localhost:8998>
-
-Metabase хранит свои настройки в PostgreSQL:
-
-
-host: postgres
-
-port: 5432
-
-database: metabase
-
-user: admin
-
-password: BuMPLjDgRLjtmuarWBsd
-
-
-
-Чтобы подключить в Metabase учебную PostgreSQL-базу de, укажите:
-
-
-host: postgres
-
-port: 5432
-
-database: de
-
-user: student
-
-password: student
-
-
-
-### Greenplum
-
-Greenplum доступен с хоста на порту 5433, чтобы не конфликтовать с PostgreSQL:
-
-
-psql -h localhost -p 5433 -U student -d de
-
-
-
-Пароль пользователя student:
-
-
-/RF7s4G4YDk1/aBjOptSdkgAFl78m/fI
-
-
-
-Из других контейнеров compose используйте хост greenplum и порт 5432.
+Текущая версия ещё требует проверки имени схемы по условию и подтверждения валютных допущений. На проверку работа пока не отправлена.
